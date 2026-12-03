@@ -18,7 +18,7 @@ app.inject({
         question: 'Which courses are commonly bought together?', // complex
         // question: "Find courses that students typically purchase after 'Machine Learning em Navegadores'", // complex
         // question: 'Show me the revenue distribution across all courses',
-        // question: 'Which users have progressed over 80%?',
+        // question: 'Quantos cursos temos no total?', //simple
     },
 }).then(response => {
     console.log(JSON.parse(response.body)?.answer);
