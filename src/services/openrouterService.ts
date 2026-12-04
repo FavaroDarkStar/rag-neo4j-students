@@ -9,7 +9,25 @@ export type LLMResponse = {
   model: string;
   content: string;
 };
+function isRetriableModelError(error:unknown): boolean {
+  const msg = error instanceof Error ?  error.message : String(error)
+  return /429|rate limit|MODEL_RATE_LIMIT|Service Unavailable/i.test(msg)
+}
 
+function createClient(model: string) {
+  return new ChatOpenAI({
+    apiKey: config.apiKey,
+    modelName: model,
+    temperature: config.temperature,
+    configuration: {
+      baseURL: 'https://openrouter.ai/api/v1',
+      defaultHeaders: {
+        'HTTP-Referer': config.httpReferer,
+        'X-Title': config.xTitle,
+      },
+    },
+  });
+}
 export class OpenRouterService {
   private llmClient: ChatOpenAI;
 
@@ -39,29 +57,38 @@ export class OpenRouterService {
     userPrompt: string,
     schema: z.ZodSchema<T>,
   ) {
-    try {
+    let lastError: string | undefined;
+    for(const model of config.models){
+      try {
+        const llmClient = createClient(model);
+        const agent = createAgent({
+          model: llmClient,
+          tools: [],
+          responseFormat: providerStrategy(schema),
+        });
 
-      const agent = createAgent({
-        model: this.llmClient,
-        tools: [],
-        responseFormat: providerStrategy(schema),
-      })
+        const messages = [
+          new SystemMessage(systemPrompt),
+          new HumanMessage(userPrompt),
+        ];
 
-      const messages = [
-        new SystemMessage(systemPrompt),
-        new HumanMessage(userPrompt),
-      ];
+        const data = await agent.invoke({ messages });
+        console.log(`✅ LLM OK with model: ${model}`);
+        return {
+          success: true,
+          data: data.structuredResponse as T,
+        };
 
-      const data = await agent.invoke({ messages });
-      return {
-        success: true,
-        data: data.structuredResponse as T,
+      } catch (error) {
+        lastError = error instanceof Error ? error.message : String(error);
+        console.log(`⚠️ Model ${model} failed with error: ${lastError}`);
+
+        if(!isRetriableModelError(error)){
+          return {sucess:false, error: lastError};
+        }
       }
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : String(error)
-      };
     }
+    return {success: false,error: lastError ?? `All models failed`}
+    
   }
 }
