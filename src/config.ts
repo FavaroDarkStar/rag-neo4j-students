@@ -3,7 +3,9 @@ export const config = {
   httpReferer: '',
   xTitle: 'IA Devs - Sales Analytics Reporter',
   models: [
-    'baidu/ernie-5.5-flash-preview:free',
+    // 'baidu/ernie-5.5-flash-preview:free',
+    'google/gemma-4-26b-a4b-it:free',
+    // 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free'
   ],
   provider: {
     sort: {

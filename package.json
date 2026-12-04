@@ -1,7 +1,7 @@
 {
   "name": "rag-neo4j-students",
   "version": "1.0.0",
-  "description": "RAG Neo4j Students",
+  "description": "Módulo 6 — GraphRAG com Neo4j e LangGraph | APIs de IA Generativa e Prompt Engineering (UniPDS)",
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
@@ -19,13 +19,16 @@
     "docker:infra:logs": "docker compose logs -f"
   },
   "keywords": [
-    "langchain",
-    "prompt-chaining",
-    "article-generator",
+    "unipds",
+    "langgraph",
+    "neo4j",
+    "graphrag",
     "openrouter",
-    "ollama"
+    "cypher",
+    "fastify",
+    "prompt-engineering"
   ],
-  "author": "erickwendel",
+  "author": "FavaroDarkStar",
   "license": "MIT",
   "dependencies": {
     "@langchain/community": "^1.1.17",
